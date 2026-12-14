@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+  <title>PulseTrack Enterprise — Liquid Glass Telemetry</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "background": "#e9eff7",
+            "surface": "#e9eff7",
+            "surface-dim": "#dfe7f2",
+            "surface-container-lowest": "rgba(255, 255, 255, 0.76)",
+            "surface-container-low": "rgba(255, 255, 255, 0.60)",
+            "surface-container": "rgba(248, 250, 252, 0.54)",
+            "surface-container-high": "rgba(255, 255, 255, 0.72)",
+            "surface-container-highest": "rgba(226, 232, 240, 0.78)",
+            "surface-variant": "rgba(37, 99, 235, 0.12)",
+            "surface-bright": "rgba(37, 99, 235, 0.16)",
+            "inverse-surface": "rgba(15, 23, 42, 0.90)",
+            "inverse-on-surface": "#f8fafc",
+
+            "on-background": "#0f172a",
+            "on-surface": "#0f172a",
+            "on-surface-variant": "#475569",
+            "outline": "#64748b",
+            "outline-variant": "rgba(37, 99, 235, 0.18)",
+
+            "primary": "#1d4ed8",
+            "primary-container": "#2563eb",
+            "primary-fixed": "#dbeafe",
+            "primary-fixed-dim": "#93c5fd",
+            "on-primary": "#ffffff",
+            "on-primary-container": "#ffffff",
+            "surface-tint": "#1d4ed8",
+            "inverse-primary": "#93c5fd",
+
+            "secondary": "#dc2626",
+            "secondary-container": "#dc2626",
+            "secondary-fixed": "#fee2e2",
+            "secondary-fixed-dim": "#fca5a5",
+            "on-secondary": "#ffffff",
+            "on-secondary-container": "#7f1d1d",
+
+            "tertiary": "#d97706",
+            "tertiary-container": "#f59e0b",
+            "tertiary-fixed": "#fef3c7",
+            "tertiary-fixed-dim": "#fbbf24",
+            "on-tertiary": "#ffffff",
+            "on-tertiary-container": "#78350f",
+
+            "error": "#dc2626",
+            "error-container": "#fee2e2",
+            "on-error": "#ffffff",
+            "on-error-container": "#991b1b"
+          },
+          spacing: {
+            "space-xl": "2rem",
+            "space-md": "0.75rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.25rem",
+            "space-xs": "0.25rem"
+          },
+          fontFamily: {
+            "sans": ["Plus Jakarta Sans", "sans-serif"],
+            "mono": ["JetBrains Mono", "monospace"],
+            "body-md": ["Plus Jakarta Sans", "sans-serif"],
+            "headline-md": ["Plus Jakarta Sans", "sans-serif"],
+            "body-sm": ["Plus Jakarta Sans", "sans-serif"],
+            "label-sm": ["Plus Jakarta Sans", "sans-serif"],
+            "metric-display": ["JetBrains Mono", "monospace"],
+            "label-caps": ["JetBrains Mono", "monospace"],
+            "metric-tabular": ["JetBrains Mono", "monospace"],
+            "headline-lg-mobile": ["Plus Jakarta Sans", "sans-serif"],
+            "body-lg": ["Plus Jakarta Sans", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md flex flex-col min-h-screen selection:bg-primary/20 selection:text-primary">
+
+  <!-- FONDO LIQUID GLASS MORADO CLARO -->
+  <div class="liquid-wallpaper" aria-hidden="true"></div>
+  <div class="liquid-orb-1" aria-hidden="true"></div>
+  <div class="liquid-orb-2" aria-hidden="true"></div>
+
+  <!-- HEADER FLOTANTE ESTILO iOS LIQUID GLASS -->
+  <header class="fixed top-3 left-0 right-0 z-50 px-3 sm:px-6 pointer-events-none">
+    <div class="max-w-6xl mx-auto h-14 px-3 sm:px-4 rounded-full liquid-glass flex items-center justify-between pointer-events-auto">
+      <div class="flex items-center gap-2.5">
+        <button id="back-btn" onclick="switchView('dashboard')" aria-label="Volver" class="hidden w-9 h-9 flex items-center justify-center rounded-full liquid-inset text-on-surface hover:text-primary transition-all">
+          <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+        </button>
+        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-primary-container flex items-center justify-center text-white font-mono font-bold text-xs shadow-[0_4px_14px_rgba(37,99,235,0.35)]">
+          PT
+        </div>
+        <div class="flex flex-col leading-tight">
+          <div class="flex items-center gap-2">
+            <span class="font-headline-md text-base tracking-tight font-bold text-on-surface">PulseTrack</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/25 text-primary font-label-caps text-[10px] font-semibold uppercase tracking-wider">
+              <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>En Vivo
+            </span>
+          </div>
+          <span class="text-[10px] font-medium text-on-surface-variant hidden sm:block">Enterprise Workforce Telemetry</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full liquid-inset text-on-surface-variant">
+          <span class="w-1.5 h-1.5 rounded-full bg-primary animate-ping"></span>
+          <span class="text-[11px] font-medium whitespace-nowrap">Eventos: <strong id="live-inputs-counter" class="font-mono text-primary tabular-nums">0</strong></span>
+        </div>
+        <a href="empleado.html" target="_blank" class="px-3.5 py-1.5 rounded-full bg-primary/12 hover:bg-primary hover:text-white border border-primary/25 text-primary text-xs font-semibold transition-all flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[16px]">desktop_windows</span>
+          <span class="hidden sm:inline">Simulador Agente PC</span>
+          <span class="sm:hidden">Agente PC</span>
+        </a>
+        <button aria-label="Notificaciones" onclick="switchView('alerts')" class="relative w-9 h-9 flex items-center justify-center rounded-full liquid-inset text-on-surface-variant hover:text-primary transition-all">
+          <span class="material-symbols-outlined text-[20px]">notifications</span>
+          <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-secondary shadow-[0_0_8px_rgba(220,38,38,0.6)]"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR CENTRAL BENTO (NO LINEAL) -->
+  <main class="flex-1 flex flex-col relative z-10 w-full max-w-6xl mx-auto pt-22 sm:pt-24 pb-28" style="padding-top: 5.5rem;">
+
+    <!-- ===================================================================
+         VISTA 1: DASHBOARD BENTO ASIMÉTRICO (KPIs + Ring + Gantt + Alertas)
+         =================================================================== -->
+    <div id="view-dashboard" class="view-section active w-full px-3 sm:px-6 space-y-5">
+
+      <!-- BLOQUE SUPERIOR BENTO (12 COLUMNAS ASIMÉTRICAS) -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- HERO WIDGET IZQUIERDO (5 cols): Ring de Conectividad + Controles -->
+        <div class="lg:col-span-5 liquid-glass rounded-[28px] p-5 flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">Estado Operativo</span>
+              <h1 class="text-xl font-bold text-on-surface tracking-tight mt-0.5">Resumen en Tiempo Real</h1>
+              <button class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full liquid-inset text-on-surface text-xs font-semibold hover:text-primary transition-colors">
+                <span class="material-symbols-outlined text-primary text-[16px]">hub</span>
+                <span>Ingeniería &amp; Soporte (20)</span>
+                <span class="material-symbols-outlined text-[15px] text-on-surface-variant">expand_more</span>
+              </button>
+            </div>
+
+            <!-- Anillo SVG de Conectividad estilo iOS Activity Ring -->
+            <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+              <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+                <defs>
+                  <linearGradient id="corpRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#1d4ed8"/>
+                    <stop offset="100%" stop-color="#38bdf8"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(37, 99, 235, 0.14)" stroke-width="10"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="url(#corpRingGrad)" stroke-width="10" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="25.12"/>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span class="text-lg font-mono font-bold text-on-surface tabular-nums leading-none">18/20</span>
+                <span class="text-[10px] font-semibold text-primary mt-0.5">90% Act.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selector Segmentado iOS + Badge -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-primary/10">
+            <div class="inline-flex p-1 rounded-full liquid-inset text-xs">
+              <button class="px-3.5 py-1 rounded-full bg-primary text-white font-semibold shadow-[0_4px_12px_rgba(37,99,235,0.3)] transition-all" type="button">Hoy</button>
+              <button class="px-3.5 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-medium transition-colors" type="button">Ayer</button>
+              <button class="px-3.5 py-1 rounded-full text-on-surface-variant hover:text-on-surface font-medium transition-colors" type="button">Semana</button>
+            </div>
+            <span class="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-primary bg-primary/10 px-2.5 py-1 rounded-full">+2 vs ayer</span>
+          </div>
+        </div>
+
+        <!-- CLÚSTER BENTO DERECHO (7 cols): 3 Tarjetas KPI + Barra de Umbral y Leyenda -->
+        <div class="lg:col-span-7 flex flex-col justify-between gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 flex-1">
+            <!-- KPI 1: Inactividad -->
+            <div onclick="switchView('alerts')" class="cursor-pointer liquid-card liquid-alert-card rounded-[26px] p-4 flex flex-col justify-between relative overflow-hidden">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">Inactividad</span>
+                <span class="w-8 h-8 rounded-full bg-secondary/12 flex items-center justify-center text-secondary">
+                  <span class="material-symbols-outlined text-[18px]">warning</span>
+                </span>
+              </div>
+              <div class="my-2">
+                <div class="flex items-baseline gap-1.5">
+                  <span class="text-3xl font-mono font-bold text-secondary tabular-nums">3</span>
+                  <span class="text-sm font-semibold text-secondary">Críticas</span>
+                </div>
+              </div>
+              <p class="text-[11px] font-medium text-secondary/85">0 actividad &gt; 10m</p>
+            </div>
+
+            <!-- KPI 2: Productividad Promedio -->
+            <div class="liquid-card rounded-[26px] p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">Prod. Prom.</span>
+                <span class="px-2 py-0.5 rounded-full bg-primary/12 text-primary font-mono text-[11px] font-bold">78%</span>
+              </div>
+              <div class="my-2">
+                <span class="text-3xl font-mono font-bold text-on-surface tracking-tight tabular-nums">6h 14m</span>
+              </div>
+              <div class="flex items-center gap-1 text-[11px] text-primary font-semibold">
+                <span class="material-symbols-outlined text-[15px]">check_circle</span>
+                <span>Meta 75% cumplida</span>
+              </div>
+            </div>
+
+            <!-- KPI 3: Tiempo Muerto -->
+            <div class="liquid-card rounded-[26px] p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">Tiempo Muerto</span>
+                <span class="w-8 h-8 rounded-full bg-tertiary/12 flex items-center justify-center text-tertiary">
+                  <span class="material-symbols-outlined text-[18px]">schedule</span>
+                </span>
+              </div>
+              <div class="my-2">
+                <span class="text-3xl font-mono font-bold text-on-surface tracking-tight tabular-nums">14h 20m</span>
+              </div>
+              <p class="text-[11px] text-on-surface-variant">Promedio <strong class="font-mono text-on-surface">42m</strong> / emp.</p>
+            </div>
+          </div>
+
+          <!-- Cápsula Inferior Bento: Umbrales + Leyenda de Estados -->
+          <div class="liquid-glass rounded-[24px] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-1.5 text-xs">
+              <span class="text-[11px] font-semibold text-on-surface-variant mr-1">Umbral:</span>
+              <button class="px-2.5 py-1 rounded-full bg-secondary/15 border border-secondary/30 text-secondary font-mono font-semibold">&gt; 10m</button>
+              <button class="px-2.5 py-1 rounded-full liquid-inset text-on-surface-variant hover:text-on-surface font-mono">&gt; 15m</button>
+              <button class="px-2.5 py-1 rounded-full liquid-inset text-on-surface-variant hover:text-on-surface font-mono">&gt; 30m</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-[11px] text-on-surface-variant font-medium">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full liquid-bar-corp"></span>Activo</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full liquid-bar-alert"></span>Muerto</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full liquid-bar-amber"></span>Pausa</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-primary/15 border border-primary/20"></span>Offline</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOQUE INFERIOR SPLIT ASIMÉTRICO (7 cols Actividad en Vivo + 5 cols Alertas) -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- COLUMNA IZQUIERDA (7 cols): ACTIVIDAD EN VIVO (PÍLDORAS LÍQUIDAS) -->
+        <div class="lg:col-span-7 liquid-glass rounded-[28px] p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-primary animate-pulse"></span>
+              <h2 class="text-base sm:text-lg text-on-surface font-bold tracking-tight">Actividad en Vivo</h2>
+            </div>
+            <button onclick="switchView('timeline')" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary/10 hover:bg-primary hover:text-white text-primary text-xs font-semibold transition-all">
+              <span>Ver los 20</span>
+              <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+            </button>
+          </div>
+
+          <!-- Regla Horaria -->
+          <div class="flex justify-between items-center text-[10px] font-mono text-outline pl-[148px] pr-2">
+            <span>08:00</span>
+            <span>10:00</span>
+            <span>12:00</span>
+            <span>14:00</span>
+            <span>16:00</span>
+            <span>18:00</span>
+          </div>
+
+          <!-- Lista de Cápsulas Gantt -->
+          <div class="space-y-2.5">
+            <!-- FILA EN VIVO: Tu propio PC -->
+            <div class="flex items-center gap-3 p-3 rounded-2xl liquid-inset border-primary/35 transition-all">
+              <div class="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-primary-container text-white font-mono font-bold text-xs flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(37,99,235,0.3)]">
+                WB
+              </div>
+              <div class="w-24 shrink-0 flex flex-col">
+                <div class="flex items-center gap-1.5">
+                  <span id="live-emp-dot" class="w-2 h-2 rounded-full bg-primary"></span>
+                  <span class="text-on-surface font-bold truncate text-xs">W. Beltrán</span>
+                </div>
+                <span id="live-emp-status" class="text-[10px] font-label-caps text-primary font-semibold truncate">Activo en PC</span>
+                <span id="live-emp-pulse" class="text-[10px] font-mono text-on-surface-variant truncate tabular-nums">pulso: 0s</span>
+              </div>
+              <div class="flex-1 flex h-3.5 rounded-full overflow-hidden bg-primary/10 p-[2px] gap-[2px]">
+                <div class="liquid-bar-corp h-full rounded-full" style="width: 45%;" title="Mañana activa"></div>
+                <div class="bg-primary/20 h-full rounded-full" style="width: 10%;" title="Almuerzo"></div>
+                <div class="liquid-bar-corp h-full rounded-full" style="width: 25%;" title="Tarde activa"></div>
+                <div id="live-emp-bar" class="liquid-bar-corp h-full rounded-full transition-colors" style="width: 20%;" title="Estado actual en vivo"></div>
+              </div>
+            </div>
+
+            <!-- Empleado 1: Sofía Valenzuela -->
+            <div onclick="switchView('detail')" class="cursor-pointer flex items-center gap-3 p-3 rounded-2xl liquid-inset hover:border-secondary/50 transition-all">
+              <div class="w-9 h-9 rounded-full bg-secondary/15 border border-secondary/30 text-secondary font-mono font-bold text-xs flex items-center justify-center shrink-0">
+                SV
+              </div>
+              <div class="w-24 shrink-0 flex flex-col">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-secondary animate-ping"></span>
+                  <span class="text-on-surface font-semibold truncate text-xs">S. Valenzuela</span>
+                </div>
+                <span class="text-[10px] text-secondary font-semibold truncate">38m Muerto</span>
+                <span class="text-[10px] font-mono text-secondary/80 truncate">pulso: 38m (Ver)</span>
+              </div>
+              <div class="flex-1 flex h-3.5 rounded-full overflow-hidden bg-primary/10 p-[2px] gap-[2px]">
+                <div class="liquid-bar-corp h-full rounded-full" style="width: 45%;" title="Activo mañana"></div>
+                <div class="bg-primary/20 h-full rounded-full" style="width: 10%;" title="Almuerzo"></div>
+                <div class="liquid-bar-corp h-full rounded-full" style="width: 18%;" title="Activo post-almuerzo"></div>
+                <div class="liquid-bar-alert h-full rounded-full animate-pulse" style="width: 27%;" title="38m sin pulsaciones / Teclado o Mouse"></div>
+              </div>
+            </div>
+
+            <!-- Empleado 2: Carlos Mendoza -->
+            <div class="flex items-center gap-3 p-3 rounded-2xl liquid-inset hover:border-primary/40 transition-all">
+              <div class="w-9 h-9 rounded-full bg-primary/12 border border-primary/25 text-primary font-mono font-bold text-xs flex items-center justify-center shrink-0">
+                CM
+              </div>
+              <div class="w-24 shrink-0 flex flex-col">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-primary"></span>
+                  <span class="text-on-surface font-semibold truncate text-xs">C. Mendoza</span>
+                </div>
+                <span class="text-[10px] text-on-surface-variant truncate">Frontend Dev</span>
+                <span class="text-[10px] font-mono text-primary truncate">pulso: 4s</span>
+              </div>
+              <div class="flex-1 flex h-3.5 rounded-full overflow-hidden bg-primary/10 p-[2px] gap-[2px]">
+                <div class="liquid-bar-corp h-full rounded-full" style="width: 32%;"></div>
+                <div class="liquid-bar-alert h-full rounded-full" style="width: 5%;" title="Inactivo 15m (11:15)"></div>
+                <div class="liquid-bar-corp h-full rounded-full" style="width: 17%;"></div>
+                <div class="bg-primary/20 h-full rounded-full" style="width: 10%;"></div>
+                <div class="liquid-bar-corp h-full rounded-full" style="width: 36%;"></div>
+              </div>
+            </div>
+
+            <!-- Empleado 3: Mateo Rossi -->
+            <div class="flex items-center gap-3 p-3 rounded-2xl liquid-inset hover:border-tertiary/40 transition-all">
+              <div class="w-9 h-9 rounded-full bg-tertiary/15 border border-tertiary/30 text-tertiary font-mono font-bold text-xs flex items-center justify-center shrink-0">
+                MR
+              </div>
+              <div class="w-24 shrink-0 flex flex-col">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-tertiary"></span>
+                  <span class="text-on-surface font-semibold truncate text-xs">M. Rossi</span>
+                </div>
+                <span class="text-[10px] text-tertiary font-semibold truncate">En Pausa</span>
+                <span class="text-[10px] font-mono text-on-surface-variant truncate">pulso: 18m</span>
+              </div>
+              <div class="flex-1 flex h-3.5 rounded-full overflow-hidden bg-primary/10 p-[2px] gap-[2px]">
+                <div class="liquid-bar-corp h-full rounded-full" style="width: 48%;"></div>
+                <div class="liquid-bar-amber h-full rounded-full" style="width: 20%;"></div>
+                <div class="bg-primary/20 h-full rounded-full" style="width: 32%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUMNA DERECHA (5 cols): REGISTRO DE CERO ACTIVIDAD -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <div class="flex items-center justify-between px-1">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+              <h2 class="text-base sm:text-lg text-on-surface font-bold tracking-tight">Cero Actividad</h2>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-secondary/15 text-secondary font-mono text-xs font-semibold">3 Activas</span>
+          </div>
+
+          <!-- Incidencia Crítica 1: Sofía Valenzuela -->
+          <article class="liquid-card liquid-alert-card rounded-[26px] p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="relative w-10 h-10 rounded-full bg-secondary/15 border border-secondary/30 flex items-center justify-center font-mono font-bold text-secondary shrink-0">
+                    SV
+                    <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-secondary ring-2 ring-white"></span>
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="text-sm font-bold text-on-surface truncate">Sofía Valenzuela</h3>
+                    <p class="text-xs text-on-surface-variant truncate">QA Engineer · Backend</p>
+                  </div>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-secondary/15 text-secondary font-mono text-[11px] font-semibold whitespace-nowrap">38m sin pulso</span>
+              </div>
+
+              <div class="mt-3 p-3 rounded-2xl liquid-inset flex flex-col gap-1.5">
+                <div class="flex items-center gap-1.5 text-secondary">
+                  <span class="material-symbols-outlined text-[15px]">timer_off</span>
+                  <span class="text-xs font-semibold">38 min continuos sin teclado ni mouse</span>
+                </div>
+                <div class="flex items-center gap-2 text-on-surface-variant text-xs">
+                  <span class="material-symbols-outlined text-[14px]">desktop_windows</span>
+                  <span class="truncate">PC Encendido · VS Code en foco</span>
+                </div>
+                <div class="flex items-center justify-between pt-1.5 border-t border-primary/10 text-[11px] text-on-surface-variant font-mono">
+                  <span>15:20 - Presente</span>
+                  <strong class="text-secondary">Último: 15:19:42</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 mt-3.5">
+              <button onclick="switchView('detail')" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-full liquid-inset hover:text-primary text-on-surface text-xs font-semibold transition-all" type="button">
+                <span class="material-symbols-outlined text-[16px] text-primary">visibility</span>
+                <span>Telemetría</span>
+              </button>
+              <button onclick="sendSupervisorPing('emp-1', 'Sofía Valenzuela')" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-full bg-secondary text-white text-xs font-semibold shadow-[0_6px_16px_rgba(220,38,38,0.3)] hover:brightness-110 transition-all" type="button">
+                <span class="material-symbols-outlined text-[16px]">notifications_active</span>
+                <span>Notificar</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Incidencia 2: Andrés Morales -->
+          <article class="liquid-card rounded-[26px] p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="relative w-10 h-10 rounded-full bg-primary/15 border border-primary/25 flex items-center justify-center font-mono font-bold text-primary shrink-0">
+                    AM
+                    <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-primary ring-2 ring-white"></span>
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="text-sm font-bold text-on-surface truncate">Andrés Morales</h3>
+                    <p class="text-xs text-on-surface-variant truncate">DevOps Specialist · Infraestructura</p>
+                  </div>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-primary/12 text-primary font-mono text-[10px] font-bold uppercase whitespace-nowrap">Retomó</span>
+              </div>
+
+              <div class="mt-3 p-3 rounded-2xl liquid-inset flex flex-col gap-1.5">
+                <div class="flex items-center gap-1.5 text-on-surface">
+                  <span class="material-symbols-outlined text-[15px] text-tertiary">lock_clock</span>
+                  <span class="text-xs font-medium">22 min inactivo (14:30 - 14:52)</span>
+                </div>
+                <div class="flex items-center justify-between pt-1 border-t border-primary/10 text-[11px] text-on-surface-variant font-mono">
+                  <span>Desbloqueo: <span class="text-primary font-semibold">14:52:10</span></span>
+                  <button onclick="showToast('Registro archivado correctamente')" class="text-primary font-sans font-semibold hover:underline" type="button">Archivar ✓</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         VISTA 2: LÍNEA DE TIEMPO COMPLETA (GRID BENTO 2 COLUMNAS)
+         =================================================================== -->
+    <div id="view-timeline" class="view-section w-full px-3 sm:px-6 space-y-4">
+      <section class="liquid-glass rounded-[28px] p-4 sm:p-5 flex flex-col gap-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 liquid-inset px-3.5 py-1.5 rounded-full">
+            <span class="material-symbols-outlined text-[17px] text-primary">calendar_today</span>
+            <span class="text-xs font-semibold">Jornada Operativa <span class="font-mono text-primary">(08:00 - 18:00)</span></span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-primary/12 border border-primary/25 px-3 py-1 rounded-full text-[11px]">
+            <span class="w-2 h-2 rounded-full bg-primary animate-ping"></span>
+            <span class="text-primary font-mono font-bold">T-SYNC EN VIVO</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <!-- Buscador -->
+          <div class="relative md:col-span-5">
+            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+            <input id="timeline-search" class="w-full liquid-inset text-on-surface placeholder:text-outline text-xs pl-10 pr-4 py-2.5 rounded-full focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all" placeholder="Buscar colaborador o cargo..." type="text"/>
+          </div>
+
+          <!-- Filtros por Equipo -->
+          <div class="md:col-span-7 flex items-center gap-1.5 overflow-x-auto py-0.5 text-xs">
+            <button class="px-3.5 py-1.5 rounded-full bg-primary text-white font-semibold filter-btn shadow-[0_4px_12px_rgba(37,99,235,0.3)] shrink-0" data-team="all">TODOS (4)</button>
+            <button class="px-3.5 py-1.5 rounded-full liquid-inset text-on-surface-variant hover:text-on-surface filter-btn shrink-0" data-team="QA">QA</button>
+            <button class="px-3.5 py-1.5 rounded-full liquid-inset text-on-surface-variant hover:text-on-surface filter-btn shrink-0" data-team="Frontend">FRONTEND</button>
+            <button class="px-3.5 py-1.5 rounded-full liquid-inset text-on-surface-variant hover:text-on-surface filter-btn shrink-0" data-team="Soporte">SOPORTE</button>
+            <button class="px-3.5 py-1.5 rounded-full liquid-inset text-on-surface-variant hover:text-on-surface filter-btn shrink-0" data-team="DevOps">DEVOPS</button>
+          </div>
+        </div>
+
+        <!-- Ordenamiento -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+          <span class="text-on-surface-variant uppercase font-bold tracking-wider text-[11px]">Ordenar por:</span>
+          <div class="flex items-center gap-1 liquid-inset p-1 rounded-full">
+            <button class="px-3 py-1 rounded-full bg-primary/15 text-primary font-semibold sort-btn" data-sort="idle">Mayor Inactividad</button>
+            <button class="px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface sort-btn" data-sort="active">Más Activos</button>
+            <button class="px-3 py-1 rounded-full text-on-surface-variant hover:text-on-surface sort-btn" data-sort="alpha">A-Z</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Lista Bento 2 Columnas -->
+      <section id="timeline-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Card 1: Sofía Valenzuela -->
+        <article class="employee-card liquid-card liquid-alert-card rounded-[26px] p-4 cursor-pointer" data-active="252" data-idle="105" data-name="Sofía Valenzuela" data-role="QA Lead" data-team="QA" onclick="toggleDetails('emp-detail-1')">
+          <div class="flex items-start justify-between">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-base font-bold text-on-surface">Sofía Valenzuela</h3>
+                <span class="px-2.5 py-0.5 bg-secondary/15 text-secondary font-mono text-[10px] rounded-full font-bold uppercase">ALERTA 38m</span>
+              </div>
+              <p class="text-xs text-on-surface-variant mt-0.5">QA Lead · Equipo QA (clic para desplegar)</p>
+            </div>
+            <div class="text-right font-mono">
+              <span class="text-sm text-secondary font-bold">1h 45m muerto</span>
+              <p class="text-xs text-on-surface-variant">4h 12m prod (58%)</p>
+            </div>
+          </div>
+
+          <div class="mt-3 relative w-full h-3.5 bg-primary/10 rounded-full overflow-hidden flex gap-[2px] p-[2px]">
+            <div class="h-full liquid-bar-corp rounded-full" style="width: 20%;"></div>
+            <div class="h-full liquid-bar-amber rounded-full" style="width: 5%;"></div>
+            <div class="h-full liquid-bar-corp rounded-full" style="width: 20%;"></div>
+            <div class="h-full bg-primary/20 rounded-full" style="width: 10%;"></div>
+            <div class="h-full liquid-bar-corp rounded-full" style="width: 18.3%;"></div>
+            <div class="h-full liquid-bar-alert rounded-full animate-pulse" style="width: 12%;"></div>
+          </div>
+
+          <div id="emp-detail-1" class="mt-3 liquid-inset rounded-2xl p-3 space-y-2.5">
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="bg-white/60 p-2 rounded-xl">
+                <span class="text-[10px] text-on-surface-variant uppercase block">TECLAS/MIN</span>
+                <span class="text-base font-mono font-bold text-on-surface">0</span>
+              </div>
+              <div class="bg-white/60 p-2 rounded-xl">
+                <span class="text-[10px] text-on-surface-variant uppercase block">CLICS/MIN</span>
+                <span class="text-base font-mono font-bold text-on-surface">0</span>
+              </div>
+              <div class="bg-white/60 p-2 rounded-xl">
+                <span class="text-[10px] text-on-surface-variant uppercase block">APP EN FOCO</span>
+                <span class="text-xs font-semibold text-secondary block mt-1">VS Code</span>
+              </div>
+            </div>
+            <div class="flex justify-between items-center text-xs pt-1">
+              <span class="text-on-surface-variant">Último: <strong class="font-mono text-on-surface">15:19:42</strong></span>
+              <button onclick="event.stopPropagation(); switchView('detail')" class="text-primary font-bold hover:underline">Perfil Completo →</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2: Carlos Mendoza -->
+        <article class="employee-card liquid-card rounded-[26px] p-4 cursor-pointer" data-active="410" data-idle="25" data-name="Carlos Mendoza" data-role="Sr Frontend" data-team="Frontend" onclick="toggleDetails('emp-detail-2')">
+          <div class="flex items-start justify-between">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-base font-bold text-on-surface">Carlos Mendoza</h3>
+                <span class="px-2.5 py-0.5 bg-primary/15 text-primary font-mono text-[10px] rounded-full font-bold uppercase">ACTIVO</span>
+              </div>
+              <p class="text-xs text-on-surface-variant mt-0.5">Sr Frontend · Equipo Frontend</p>
+            </div>
+            <div class="text-right font-mono">
+              <span class="text-sm text-primary font-bold">6h 50m prod</span>
+              <p class="text-xs text-on-surface-variant">25m muerto (88%)</p>
+            </div>
+          </div>
+
+          <div class="mt-3 relative w-full h-3.5 bg-primary/10 rounded-full overflow-hidden flex gap-[2px] p-[2px]">
+            <div class="h-full liquid-bar-corp rounded-full" style="width: 45%;"></div>
+            <div class="h-full bg-primary/20 rounded-full" style="width: 8%;"></div>
+            <div class="h-full liquid-bar-corp rounded-full" style="width: 35%;"></div>
+          </div>
+
+          <div id="emp-detail-2" class="hidden mt-3 liquid-inset rounded-2xl p-3">
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="bg-white/60 p-2 rounded-xl"><span class="text-[10px] text-on-surface-variant block">TECLAS/MIN</span><span class="text-base font-mono font-bold text-primary">84</span></div>
+              <div class="bg-white/60 p-2 rounded-xl"><span class="text-[10px] text-on-surface-variant block">CLICS/MIN</span><span class="text-base font-mono font-bold text-on-surface">46</span></div>
+              <div class="bg-white/60 p-2 rounded-xl"><span class="text-[10px] text-on-surface-variant block">APP EN FOCO</span><span class="text-xs font-semibold text-primary block mt-1">VS Code</span></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3: Mateo Rossi -->
+        <article class="employee-card liquid-card rounded-[26px] p-4 cursor-pointer" data-active="315" data-idle="75" data-name="Mateo Rossi" data-role="Soporte Técnico" data-team="Soporte" onclick="toggleDetails('emp-detail-3')">
+          <div class="flex items-start justify-between">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-base font-bold text-on-surface">Mateo Rossi</h3>
+                <span class="px-2.5 py-0.5 bg-tertiary/15 text-tertiary font-mono text-[10px] rounded-full font-bold uppercase">PAUSA REUNIÓN</span>
+              </div>
+              <p class="text-xs text-on-surface-variant mt-0.5">Soporte Técnico · Mesa de Ayuda</p>
+            </div>
+            <div class="text-right font-mono">
+              <span class="text-sm text-tertiary font-bold">Pausa 45m</span>
+              <p class="text-xs text-on-surface-variant">Google Meet activo</p>
+            </div>
+          </div>
+          <div class="mt-3 relative w-full h-3.5 bg-primary/10 rounded-full overflow-hidden flex gap-[2px] p-[2px]">
+            <div class="h-full liquid-bar-corp rounded-full" style="width: 35%;"></div>
+            <div class="h-full bg-primary/20 rounded-full" style="width: 10%;"></div>
+            <div class="h-full liquid-bar-corp rounded-full" style="width: 27%;"></div>
+            <div class="h-full liquid-bar-amber rounded-full" style="width: 12%;"></div>
+          </div>
+          <div id="emp-detail-3" class="hidden mt-3 liquid-inset rounded-2xl p-3 text-xs text-on-surface-variant">
+            En llamada activa de Google Meet con micrófono habilitado.
+          </div>
+        </article>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         VISTA 3: CENTRO DE ALERTAS (SPLIT BENTO 4 + 8 COLUMNAS)
+         =================================================================== -->
+    <div id="view-alerts" class="view-section w-full px-3 sm:px-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Columna Resumen + Filtros (4 cols) -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="liquid-card liquid-alert-card p-5 rounded-[28px]">
+            <div class="flex items-center justify-between text-[11px] text-on-surface-variant uppercase tracking-wider font-bold">
+              <span>Críticas Activas</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-secondary animate-pulse"></span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span class="text-4xl font-mono font-bold text-secondary">3</span>
+              <span class="text-xs text-secondary font-semibold">alertas activas</span>
+            </div>
+            <p class="text-xs text-on-surface-variant mt-1">Requieren intervención inmediata</p>
+          </div>
+
+          <div class="liquid-card p-5 rounded-[28px]">
+            <div class="flex items-center justify-between text-[11px] text-on-surface-variant uppercase tracking-wider font-bold">
+              <span>Impacto Acumulado</span>
+              <span class="material-symbols-outlined text-tertiary text-[18px]">timelapse</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2 font-mono">
+              <span class="text-3xl font-bold text-on-surface">14.3h</span>
+              <span class="text-xs text-tertiary font-semibold">+1.8h vs ayer</span>
+            </div>
+            <p class="text-xs text-on-surface-variant mt-1">Pico operativo: <span class="font-mono">14:00 - 15:00</span></p>
+          </div>
+
+          <div class="liquid-glass rounded-[24px] p-3 flex flex-wrap gap-2 text-xs">
+            <button class="filter-tab flex-1 px-3 py-2 rounded-full bg-secondary-container text-white font-semibold shadow-[0_4px_14px_rgba(220,38,38,0.28)]" data-filter="all">Todas (3)</button>
+            <button class="filter-tab flex-1 px-3 py-2 rounded-full liquid-inset text-on-surface-variant" data-filter="critica">Críticas (2)</button>
+            <button class="filter-tab flex-1 px-3 py-2 rounded-full liquid-inset text-on-surface-variant" data-filter="resuelta">Resueltas (1)</button>
+          </div>
+        </div>
+
+        <!-- Columna Feed de Incidentes (8 cols) -->
+        <div class="lg:col-span-8 space-y-3">
+          <div class="incident-card liquid-card liquid-alert-card rounded-[28px] p-5 relative overflow-hidden" data-status="critica">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-base text-on-surface">Sofía Valenzuela</span>
+                  <span class="liquid-inset text-primary font-mono px-2 py-0.5 rounded-full text-[10px] font-bold uppercase">QA</span>
+                </div>
+                <p class="text-xs text-on-surface-variant mt-1 flex items-center gap-1.5 font-mono">
+                  <span class="material-symbols-outlined text-[15px] text-primary">computer</span>
+                  Workstation-QA-04
+                </p>
+              </div>
+              <div class="text-right">
+                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-secondary/15 text-secondary font-mono text-[11px] font-bold">
+                  38m Cero Actividad
+                </span>
+                <span class="block text-xs font-mono text-secondary mt-1">15:20 - Presente</span>
+              </div>
+            </div>
+
+            <div class="mt-4 liquid-inset p-3.5 rounded-2xl grid grid-cols-3 gap-2 text-center text-xs">
+              <div>
+                <span class="text-[10px] text-on-surface-variant uppercase font-semibold block">Hardware PC</span>
+                <span class="text-primary font-mono font-bold mt-0.5 block">● Encendido</span>
+              </div>
+              <div>
+                <span class="text-[10px] text-on-surface-variant uppercase font-semibold block">Cursor Mouse</span>
+                <span class="text-secondary font-mono font-bold mt-0.5 block">● 0 px mov.</span>
+              </div>
+              <div>
+                <span class="text-[10px] text-on-surface-variant uppercase font-semibold block">Teclado</span>
+                <span class="text-secondary font-mono font-bold mt-0.5 block">● Sin pulsos</span>
+              </div>
+            </div>
+
+            <div class="mt-4 flex items-center gap-2.5">
+              <button onclick="sendSupervisorPing('emp-1', 'Sofía Valenzuela')" class="flex-1 bg-primary text-white py-2.5 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 shadow-[0_6px_18px_rgba(37,99,235,0.3)] hover:brightness-110 transition-all">
+                <span class="material-symbols-outlined text-[16px]">notifications_active</span> Enviar Ping al PC
+              </button>
+              <button onclick="switchView('detail')" class="flex-1 liquid-inset hover:text-primary text-on-surface py-2.5 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
+                <span class="material-symbols-outlined text-[16px] text-primary">monitoring</span> Auditar Detalle
+              </button>
+            </div>
+          </div>
+
+          <div class="incident-card liquid-card rounded-[26px] p-4" data-status="critica">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="font-bold text-base text-on-surface">Javier Domínguez</span>
+                <p class="text-xs text-on-surface-variant mt-0.5">ETL-Pipeline / VS Code inactivo</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-secondary/15 text-secondary font-mono text-xs font-bold">16m Inactivo</span>
+            </div>
+          </div>
+
+          <div class="incident-card liquid-card rounded-[26px] p-4" data-status="resuelta">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="font-bold text-base text-on-surface">Andrés Morales (DevOps)</span>
+                <p class="text-xs text-primary mt-0.5 flex items-center gap-1 font-medium">
+                  <span class="material-symbols-outlined text-[15px]">check_circle</span>
+                  Resuelta: Llamada operativa con cliente validada
+                </p>
+              </div>
+              <span class="px-3 py-1 rounded-full liquid-inset text-on-surface-variant font-mono text-xs font-semibold">22m Resuelto</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         VISTA 4: DETALLE DE EMPLEADO (BENTO ASIMÉTRICO 5 + 7 COLUMNAS)
+         =================================================================== -->
+    <div id="view-detail" class="view-section w-full px-3 sm:px-6 space-y-4">
+      <!-- Banner Superior de Perfil -->
+      <div class="liquid-glass rounded-[28px] p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="relative w-14 h-14 rounded-full bg-secondary/15 border border-secondary/35 text-secondary flex items-center justify-center font-mono font-bold text-lg shadow-[0_6px_18px_rgba(220,38,38,0.2)]">
+            SV
+            <span class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-secondary rounded-full ring-2 ring-white animate-pulse"></span>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h2 class="text-lg font-bold text-on-surface">Sofía Valenzuela</h2>
+              <span class="material-symbols-outlined text-[18px] text-primary">verified</span>
+            </div>
+            <p class="text-xs text-on-surface-variant">QA Lead · Equipo Core · <span class="font-mono text-primary font-semibold">PC-QA-04</span></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <span class="bg-secondary/15 text-secondary font-mono text-[11px] font-bold px-3 py-1 rounded-full inline-flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-secondary animate-ping"></span> EN TIEMPO MUERTO
+            </span>
+            <span class="block text-xs font-mono text-secondary mt-1 font-semibold">38m sin pulsaciones</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid Asimétrico de Telemetría -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Columna Izquierda (5 cols): 4 Squircles de Métricas + Ventanas -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="liquid-card rounded-[24px] p-4">
+              <span class="text-[10px] text-on-surface-variant uppercase tracking-wider font-bold">PRODUCTIVO</span>
+              <div class="flex items-baseline gap-1.5 mt-1.5 font-mono">
+                <span class="text-xl font-bold text-on-surface">4h 12m</span>
+                <span class="text-[11px] text-primary bg-primary/12 px-1.5 py-0.5 rounded-full font-bold">58%</span>
+              </div>
+            </div>
+
+            <div class="liquid-card liquid-alert-card rounded-[24px] p-4">
+              <span class="text-[10px] text-on-surface-variant uppercase tracking-wider font-bold">TIEMPO MUERTO</span>
+              <div class="flex items-baseline gap-1.5 mt-1.5 font-mono">
+                <span class="text-xl font-bold text-secondary">1h 45m</span>
+                <span class="text-[11px] text-secondary bg-secondary/12 px-1.5 py-0.5 rounded-full font-bold">24%</span>
+              </div>
+            </div>
+
+            <div class="liquid-card rounded-[24px] p-4">
+              <span class="text-[10px] text-on-surface-variant uppercase tracking-wider font-bold">ÚLTIMO PULSO</span>
+              <div class="text-xl font-mono font-bold mt-1.5 text-on-surface">15:19:42</div>
+              <p class="text-[11px] text-outline mt-0.5">Hace 38 min 18 seg</p>
+            </div>
+
+            <div class="liquid-card rounded-[24px] p-4">
+              <span class="text-[10px] text-on-surface-variant uppercase tracking-wider font-bold">CADENCIA</span>
+              <div class="text-xl font-mono font-bold mt-1.5 text-on-surface">34 <span class="text-xs font-normal text-on-surface-variant">TPM</span></div>
+              <p class="text-[11px] text-outline mt-0.5">Teclas por minuto</p>
+            </div>
+          </div>
+
+          <div class="liquid-glass rounded-[26px] p-4 space-y-2.5">
+            <h3 class="text-sm font-bold flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[18px] text-primary">window</span>
+              Ventanas Registradas
+            </h3>
+
+            <div class="liquid-inset p-3 rounded-2xl flex items-start justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold text-on-surface">VS Code (test_auth.spec.ts)</span>
+                <p class="text-[11px] text-outline mt-0.5">Sin interacción durante 38 min</p>
+              </div>
+              <span class="text-[10px] font-mono font-bold text-secondary bg-secondary/12 px-2 py-0.5 rounded-full whitespace-nowrap">ESTÁTICO</span>
+            </div>
+
+            <div class="liquid-inset p-3 rounded-2xl flex items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-semibold text-on-surface">Slack (#core-qa-team)</span>
+                <p class="text-[11px] text-outline">En segundo plano</p>
+              </div>
+              <span class="text-[10px] font-mono text-on-surface-variant bg-white/60 px-2 py-0.5 rounded-full">FONDO</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha (7 cols): Gráfica Minuto a Minuto + Acciones -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="liquid-glass rounded-[28px] p-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px] text-primary">monitoring</span>
+                <h3 class="text-sm font-bold">Intensidad en Última Hora (Minuto a Minuto)</h3>
+              </div>
+              <span class="text-xs font-mono text-outline">15:00 — 16:00</span>
+            </div>
+
+            <div class="h-36 w-full flex items-end gap-[3px] pt-4 pb-2 liquid-inset px-3 rounded-2xl relative overflow-hidden">
+              <div class="flex-1 liquid-bar-corp rounded-full h-[65%]" title="15:00 - 45 TPM"></div>
+              <div class="flex-1 liquid-bar-corp rounded-full h-[80%]" title="15:02 - 58 TPM"></div>
+              <div class="flex-1 liquid-bar-corp rounded-full h-[92%]" title="15:04 - 70 TPM"></div>
+              <div class="flex-1 liquid-bar-corp rounded-full h-[70%]" title="15:06 - 48 TPM"></div>
+              <div class="flex-1 liquid-bar-corp rounded-full h-[85%]" title="15:08 - 62 TPM"></div>
+              <div class="flex-1 liquid-bar-corp rounded-full h-[60%]" title="15:10 - 40 TPM"></div>
+              <div class="flex-1 liquid-bar-corp rounded-full h-[95%]" title="15:12 - 78 TPM"></div>
+              <div class="flex-1 liquid-bar-corp rounded-full h-[75%]" title="15:14 - 52 TPM"></div>
+              <div class="flex-1 liquid-bar-corp rounded-full h-[55%]" title="15:16 - 38 TPM"></div>
+              <div class="flex-1 liquid-bar-amber rounded-full h-[18%]" title="15:19 - 8 TPM (Caída)"></div>
+              <div class="flex-1 bg-primary/15 rounded-full h-[4px]"></div>
+              <div class="flex-1 bg-primary/15 rounded-full h-[4px]"></div>
+              <div class="flex-1 bg-primary/15 rounded-full h-[4px]"></div>
+              <div class="flex-1 bg-primary/15 rounded-full h-[4px]"></div>
+              <div class="flex-1 bg-primary/15 rounded-full h-[4px]"></div>
+              <div class="flex-1 bg-primary/15 rounded-full h-[4px]"></div>
+              <div class="flex-1 bg-primary/15 rounded-full h-[4px]"></div>
+              <div class="flex-1 bg-primary/15 rounded-full h-[4px]"></div>
+              <div class="flex-1 bg-primary/15 rounded-full h-[4px]"></div>
+              <div class="flex-1 bg-primary/15 rounded-full h-[4px]"></div>
+              <div class="flex-1 bg-primary/15 rounded-full h-[4px]"></div>
+              <div class="flex-1 bg-primary/15 rounded-full h-[4px]"></div>
+              <div class="flex-1 bg-primary/15 rounded-full h-[4px]"></div>
+              <div class="flex-1 bg-primary/15 rounded-full h-[4px]"></div>
+              <div class="flex-1 liquid-bar-alert rounded-full h-[8px]" title="15:58 - 0 TPM (Actual)"></div>
+            </div>
+
+            <div class="flex justify-between items-center text-[11px] font-mono text-outline px-1">
+              <span>15:00 (Normal)</span>
+              <span class="text-tertiary font-semibold">15:20 (Caída a 0)</span>
+              <span class="text-secondary font-bold">15:58 (Ahora)</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button onclick="sendSupervisorPing('emp-1', 'Sofía Valenzuela')" class="bg-primary text-white font-bold py-3 px-4 rounded-full flex items-center justify-center gap-2 text-xs shadow-[0_8px_20px_rgba(37,99,235,0.32)] hover:brightness-110 transition-all">
+              <span class="material-symbols-outlined text-[18px]">notifications_active</span>
+              <span>Enviar Ping</span>
+            </button>
+            <button onclick="showToast('Solicitud de justificación enviada a Sofía', 'contact_support', 'text-tertiary')" class="liquid-card text-on-surface py-3 px-4 rounded-full flex items-center justify-center gap-2 text-xs font-bold">
+              <span class="material-symbols-outlined text-[18px] text-tertiary">contact_support</span>
+              <span>Justificación</span>
+            </button>
+            <button onclick="showToast('Monitorización pausada por 30 minutos', 'pause_presentation', 'text-secondary')" class="liquid-card text-on-surface py-3 px-4 rounded-full flex items-center justify-center gap-2 text-xs font-bold">
+              <span class="material-symbols-outlined text-[18px] text-secondary">pause_presentation</span>
+              <span>Pausar 30m</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- TOAST FLOTANTE LIQUID GLASS -->
+  <div id="actionToast" class="fixed bottom-24 left-1/2 -translate-x-1/2 max-w-md w-[90%] z-50 liquid-dock text-on-surface px-4 py-3 rounded-full flex items-center justify-between gap-2 transition-all duration-300 opacity-0 pointer-events-none transform translate-y-3">
+    <div class="flex items-center gap-2 min-w-0">
+      <span id="toastIcon" class="material-symbols-outlined text-[20px] text-primary">check_circle</span>
+      <span id="toastMessage" class="text-xs font-semibold truncate">Acción enviada al agente.</span>
+    </div>
+    <span class="text-[10px] font-mono font-bold uppercase text-primary">AHORA</span>
+  </div>
+
+  <!-- DOCK FLOTANTE ESTILO iOS LIQUID GLASS -->
+  <nav class="fixed bottom-3.5 left-0 right-0 z-40 px-3 pointer-events-none">
+    <div class="max-w-md mx-auto liquid-dock rounded-full flex justify-around items-center h-15 py-1.5 px-2 pointer-events-auto">
+      <button id="nav-dashboard" onclick="switchView('dashboard')" class="nav-btn flex-1 flex flex-col items-center justify-center py-1.5 rounded-full bg-primary/12 text-primary font-semibold transition-all">
+        <span class="material-symbols-outlined text-[20px]">grid_view</span>
+        <span class="text-[10px] mt-0.5">Dashboard</span>
+      </button>
+      <button id="nav-timeline" onclick="switchView('timeline')" class="nav-btn flex-1 flex flex-col items-center justify-center py-1.5 rounded-full text-on-surface-variant hover:text-on-surface transition-all">
+        <span class="material-symbols-outlined text-[20px]">timeline</span>
+        <span class="text-[10px] mt-0.5">Línea de Tiempo</span>
+      </button>
+      <button id="nav-alerts" onclick="switchView('alerts')" class="nav-btn flex-1 flex flex-col items-center justify-center py-1.5 rounded-full text-on-surface-variant hover:text-on-surface transition-all">
+        <span class="material-symbols-outlined text-[20px]">warning_amber</span>
+        <span class="text-[10px] mt-0.5">Alertas (3)</span>
+      </button>
+      <button id="nav-detail" onclick="switchView('detail')" class="nav-btn flex-1 flex flex-col items-center justify-center py-1.5 rounded-full text-on-surface-variant hover:text-on-surface transition-all">
+        <span class="material-symbols-outlined text-[20px]">person_search</span>
+        <span class="text-[10px] mt-0.5">Detalle Emp.</span>
+      </button>
+    </div>
+  </nav>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

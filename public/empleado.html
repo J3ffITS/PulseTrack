@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>PulseTrack Enterprise — Agente Detector (Liquid Glass)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body class="bg-[#e9eff7] text-[#0f172a] min-h-screen flex items-center justify-center p-6 font-['Plus_Jakarta_Sans',sans-serif]">
+  <div class="liquid-wallpaper" aria-hidden="true"></div>
+  <div class="liquid-orb-1" aria-hidden="true"></div>
+  <div class="liquid-orb-2" aria-hidden="true"></div>
+
+  <div class="relative z-10 max-w-lg w-full liquid-glass rounded-[30px] p-6 space-y-5">
+    <div class="flex items-start justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-gradient-to-br from-[#1d4ed8] to-[#2563eb] flex items-center justify-center text-white shadow-[0_6px_18px_rgba(37,99,235,0.32)] shrink-0">
+          <span class="material-symbols-outlined text-[20px]">desktop_windows</span>
+        </div>
+        <div>
+          <h1 class="text-base font-bold text-[#0f172a] tracking-tight">Agente de Estación PulseTrack</h1>
+          <p class="text-xs text-[#475569]">Telemetría de hardware e inputs en estación corporativa</p>
+        </div>
+      </div>
+      <span id="badge" class="px-3 py-1 rounded-full font-['JetBrains_Mono',monospace] text-[11px] font-bold bg-[#1d4ed8]/15 text-[#1d4ed8] whitespace-nowrap">ACTIVO</span>
+    </div>
+
+    <div class="liquid-inset rounded-2xl p-4 grid grid-cols-3 gap-3 text-center">
+      <div>
+        <span class="text-[10px] font-bold tracking-wider text-[#475569] uppercase block">SEG. SIN PULSO</span>
+        <span id="idle-timer" class="text-2xl font-['JetBrains_Mono',monospace] font-bold text-[#1d4ed8] tabular-nums">0s</span>
+      </div>
+      <div>
+        <span class="text-[10px] font-bold tracking-wider text-[#475569] uppercase block">TECLAS / MIN</span>
+        <span id="kpm" class="text-2xl font-['JetBrains_Mono',monospace] font-bold text-[#0f172a] tabular-nums">0</span>
+      </div>
+      <div>
+        <span class="text-[10px] font-bold tracking-wider text-[#475569] uppercase block">CLICS / MOV.</span>
+        <span id="mpm" class="text-2xl font-['JetBrains_Mono',monospace] font-bold text-[#0f172a] tabular-nums">0</span>
+      </div>
+    </div>
+
+    <div>
+      <label class="text-[11px] font-bold uppercase tracking-wider text-[#475569] block mb-1.5">Ventana / Aplicación en foco</label>
+      <select id="app-select" class="w-full liquid-inset rounded-2xl px-3.5 py-2.5 text-sm font-medium text-[#0f172a] focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]/30">
+        <option class="bg-white text-[#0f172a]" value="Visual Studio Code - server.js">Visual Studio Code - server.js</option>
+        <option class="bg-white text-[#0f172a]" value="Google Chrome - Documentación">Google Chrome - Documentación</option>
+        <option class="bg-white text-[#0f172a]" value="Excel - Reporte Mensual.xlsx">Excel - Reporte Mensual.xlsx</option>
+        <option class="bg-white text-[#0f172a]" value="Escritorio de Windows (Sin actividad)">Escritorio de Windows (Sin actividad)</option>
+      </select>
+    </div>
+
+    <div id="alert-box" class="hidden bg-[#dc2626]/15 border border-[#dc2626]/40 text-[#7f1d1d] p-3.5 rounded-2xl text-xs font-semibold flex items-center gap-2">
+      <span class="material-symbols-outlined text-[18px] text-[#dc2626]">notifications_active</span>
+      <span>ALERTA DE SUPERVISIÓN: Se detectó 0 actividad en esta estación y se emitió un aviso de atención.</span>
+    </div>
+
+    <div class="p-4 rounded-2xl liquid-inset text-xs text-[#475569] space-y-1.5">
+      <p class="font-bold text-[#0f172a] flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[16px] text-[#1d4ed8]">info</span>
+        Protocolo de verificación en vivo
+      </p>
+      <p>1. Con movimiento de cursor o teclado, la estación permanece en estado <strong class="text-[#1d4ed8] font-['JetBrains_Mono',monospace]">ACTIVO</strong>.</p>
+      <p>2. Tras <strong class="text-[#0f172a]">10 segundos</strong> sin interacción de hardware, cambia a <strong class="text-[#dc2626] font-['JetBrains_Mono',monospace]">0 ACTIVIDAD (TIEMPO MUERTO)</strong> y notifica a la API.</p>
+    </div>
+
+    <div class="text-center pt-1">
+      <a href="index.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full liquid-inset text-xs font-bold text-[#1d4ed8] hover:bg-[#1d4ed8] hover:text-white transition-all">
+        <span class="material-symbols-outlined text-[15px]">arrow_back</span>
+        Volver al Panel Ejecutivo
+      </a>
+    </div>
+  </div>
+
+  <script>
+    let keysCount = 0;
+    let mouseCount = 0;
+    let idleSeconds = 0;
+    let hadActivityLastSecond = false;
+    const IDLE_LIMIT = 10; // 10 segundos sin tocar mouse/teclado = Tiempo Muerto
+
+    function onInput() {
+      hadActivityLastSecond = true;
+      idleSeconds = 0;
+    }
+
+    window.addEventListener('keydown', () => { keysCount++; onInput(); });
+    window.addEventListener('mousemove', () => { mouseCount++; onInput(); });
+    window.addEventListener('click', () => { mouseCount += 3; onInput(); });
+
+    setInterval(async () => {
+      if (!hadActivityLastSecond) {
+        idleSeconds++;
+      }
+
+      document.getElementById('kpm').textContent = keysCount * 12;
+      document.getElementById('mpm').textContent = mouseCount;
+
+      const timerEl = document.getElementById('idle-timer');
+      const badgeEl = document.getElementById('badge');
+      timerEl.textContent = idleSeconds + 's';
+
+      const isDeadTime = idleSeconds >= IDLE_LIMIT;
+      if (isDeadTime) {
+        timerEl.className = "text-2xl font-['JetBrains_Mono',monospace] font-bold text-[#dc2626] tabular-nums";
+        badgeEl.textContent = '0 ACTIVIDAD (TIEMPO MUERTO)';
+        badgeEl.className = "px-3 py-1 rounded-full font-['JetBrains_Mono',monospace] text-[11px] font-bold bg-[#dc2626]/15 text-[#dc2626] animate-pulse whitespace-nowrap";
+      } else {
+        timerEl.className = "text-2xl font-['JetBrains_Mono',monospace] font-bold text-[#1d4ed8] tabular-nums";
+        badgeEl.textContent = 'ACTIVO TRABAJANDO';
+        badgeEl.className = "px-3 py-1 rounded-full font-['JetBrains_Mono',monospace] text-[11px] font-bold bg-[#1d4ed8]/15 text-[#1d4ed8] whitespace-nowrap";
+      }
+
+      // Enviar pulso a la API Node.js si está encendida
+      try {
+        const activeApp = document.getElementById('app-select').value;
+        const res = await fetch('/api/pulse', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            employeeId: 'emp-demo',
+            hasActivity: hadActivityLastSecond,
+            keysPerMinute: keysCount * 12,
+            clicksPerMinute: mouseCount,
+            activeApp
+          })
+        });
+        const data = await res.json();
+        if (data.pingReceived) {
+          const alertBox = document.getElementById('alert-box');
+          alertBox.classList.remove('hidden');
+          setTimeout(() => alertBox.classList.add('hidden'), 6000);
+        }
+      } catch (e) {}
+
+      hadActivityLastSecond = false;
+      keysCount = 0;
+      mouseCount = 0;
+    }, 1000);
+  </script>
+</body>
+</html>

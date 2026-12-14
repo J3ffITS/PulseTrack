@@ -1,0 +1,9 @@
+{
+  "name": "pulsetrack-monitor",
+  "version": "1.0.0",
+  "description": "API y Dashboard de seguimiento de actividad y tiempos muertos de empleados en PC",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
